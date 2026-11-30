@@ -62,7 +62,6 @@ public class UserService {
     @Value("${app.upload-dir}")
     private String uploadDir;
 
-    // ---------- métodos auxiliares ----------
 
     private boolean isBlank(String text) {
         return text == null || text.trim().isEmpty();
@@ -97,7 +96,6 @@ public class UserService {
         throw badRequest("Gênero inválido (MASCULINO, FEMININO ou OUTRO).");
     }
 
-    // busca as preferências do usuário; se não existirem, cria o padrão
     private Preference findOrCreatePreference(Long userId) {
         Preference preference = preferenceRepository.findByUserId(userId);
         if (preference == null) {
@@ -111,7 +109,6 @@ public class UserService {
         return preference;
     }
 
-    // ---------- RF01 - Cadastro ----------
 
     @Transactional
     public User register(RegisterDTO dto) {
@@ -159,7 +156,6 @@ public class UserService {
         return user;
     }
 
-    // ---------- RF02 - Login ----------
 
     public LoginResponseDTO login(LoginDTO dto) {
         if (isBlank(dto.getEmail()) || dto.getPassword() == null) {
@@ -176,7 +172,6 @@ public class UserService {
         return new LoginResponseDTO(token, user);
     }
 
-    // ---------- RF03 - Perfil ----------
 
     @Transactional
     public User updateProfile(Long id, ProfileDTO dto) {
@@ -211,7 +206,6 @@ public class UserService {
         }
 
         if (dto.getInterests() != null) {
-            // 1) limpa a lista e tira repetidos
             List<String> names = new ArrayList<>();
             for (String item : dto.getInterests()) {
                 if (item != null && !item.trim().isEmpty()) {
@@ -230,7 +224,6 @@ public class UserService {
                     }
                 }
             }
-            // 2) busca cada interesse no banco; se não existir, cria
             Set<Interest> newInterests = new HashSet<>();
             for (String name : names) {
                 Interest interest = interestRepository.findByName(name);
@@ -287,7 +280,6 @@ public class UserService {
         return names;
     }
 
-    // ---------- RF04 - Upload de foto (uma foto principal) ----------
 
     public User savePhoto(Long id, MultipartFile file) {
         User user = findUser(id);
@@ -341,12 +333,10 @@ public class UserService {
                 Path folder = Paths.get(uploadDir).toAbsolutePath();
                 Files.deleteIfExists(folder.resolve(photoUrl.substring("/uploads/".length())));
             } catch (IOException e) {
-                // se não conseguir apagar o arquivo antigo, segue normalmente
             }
         }
     }
 
-    // ---------- Configurações ----------
 
     public void changePassword(Long id, PasswordDTO dto) {
         User user = findUser(id);
